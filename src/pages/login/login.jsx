@@ -2,8 +2,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form';
 import loginSchema from "./schemas/login-schemas";
+import { useNavigate } from "react-router";
+import http from "../../utils/http";
 
 const Login = () => {
+    const navigate = useNavigate()
+
     const [isSubmit, setIsSubmit] = useState(false)
     const {
       register,
@@ -16,9 +20,37 @@ const Login = () => {
     const onSubmit = async (data) => {
       setIsSubmit(true)
       console.log(data)
-      await new Promise(resolve => setTimeout(resolve, 5000))
+      try{
+      const response = await http.post("/login", {
+        email: data.email,
+        password: data.password
+      })
+
+      if(response.status === 201) {
+        console.log(response.data)
+
+        navigate('/home')
+      }
+
+    } catch(error){
+      console.error(error)
+
+      const apiErrors = error.response?.data?.errors
+
+      if(apiErrors){
+        for(const field in apiErrors){
+          setError(field, {
+            message: apiErrors[field]
+          })
+        }
+
+        return 
+      }
+    } finally{
       setIsSubmit(false)
     }
+    
+  }
   
     return (
       <div className="flex w-full items-center justify-center">
