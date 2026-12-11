@@ -2,14 +2,15 @@ import { createBrowserRouter } from "react-router";
 // import about from "../pages/about/about";
 // import home from "../pages/home/home";
 import PublicLayout from "../layouts/PublicLayout";
+import ProtectedLayout from "../layouts/ProtectedLayout";
 
 const router = createBrowserRouter([
     {
         path: '/',
-        Component: PublicLayout,
+        Component: ProtectedLayout,
         children: [
             {
-                index: true,
+                path: '/home',
                 lazy: async() => {
                     const module = await import("../pages/home/home")
 
@@ -18,8 +19,24 @@ const router = createBrowserRouter([
                     }
                 }
             },
+        ]
+    },
+    {
+        path: '/',
+        Component: PublicLayout,
+        children: [
             {
-                path: 'about',
+                index: true,
+                lazy: async() => {
+                    const module = await import("../pages/login/login")
+
+                    return {
+                        Component: module.default
+                    }
+                }
+            },
+            {
+                path: '/about',
                 lazy: async() => {
                     const module = await import("../pages/about/about")
 
@@ -29,7 +46,7 @@ const router = createBrowserRouter([
                 }
             },
             {
-                path: 'register',
+                path: '/register',
                 lazy: async() => {
                     const module = await import("../pages/register/Register")
 
@@ -38,16 +55,7 @@ const router = createBrowserRouter([
                     }
                 }
             },
-            {
-                path: 'login',
-                lazy: async() => {
-                    const module = await import("../pages/login/login")
-
-                    return {
-                        Component: module.default
-                    }
-                }
-            }
+            
         ]
     },
 ])
